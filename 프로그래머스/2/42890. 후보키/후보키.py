@@ -17,13 +17,13 @@ def solution(relation):
                 selected.add(",".join(array))
 
             if len(selected) == rowCount:
-                isContain = False
+                is_contain = False
                 for _set in uniqueList:
                     if len(_set & set(candidate)) == len(_set):
-                        isContain = True
+                        is_contain = True
                         break
 
-                if not isContain:
+                if not is_contain:
                     uniqueList.append(set(candidate))
                     answer += 1
 
