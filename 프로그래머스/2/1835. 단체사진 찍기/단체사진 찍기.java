@@ -2,106 +2,100 @@ import java.util.*;
 
 class Solution {
     
-    private static final int FRIEND_COUNT = 8;
+    private static final int COUNT = 8;
     private static final char[] FRIENDS = {'A', 'C', 'F', 'J', 'M', 'N', 'R', 'T'};
     
-    private static Map<Integer, List<Cond>> condMap = new HashMap<>();
+    private static final int[] position = new int[COUNT];
+    private static final Map<Integer, List<Cond>> condList = new HashMap<>();
     
     public int solution(int n, String[] data) {
-        for (int i = 0; i < FRIEND_COUNT; i++) {
-            condMap.put(i, new ArrayList<>());
+        for (int i = 0; i < 8; i++) {
+            condList.put(i, new ArrayList<>());
         }
         
         for (String dat : data) {
-            int from = convertFriendToNumber(dat.charAt(0));
-            int to = convertFriendToNumber(dat.charAt(2));
+            int friend1 = getIndex(dat.charAt(0));
+            int friend2 = getIndex(dat.charAt(2));
             char type = dat.charAt(3);
             int dist = dat.charAt(4) - '0';
-            condMap.get(from).add(new Cond(to, type, dist));
-            condMap.get(to).add(new Cond(from, type, dist));
+            condList.get(friend1).add(new Cond(friend2, dist, type));
+            condList.get(friend2).add(new Cond(friend1, dist, type));
         }
         
-        int[] position = new int[FRIEND_COUNT];
         Arrays.fill(position, -1);
         
-        int answer = comb(0, position);
+        int answer = comb(0);
         return answer;
     }
     
-    private int comb(int curr, int[] position) {
-        if (curr == FRIEND_COUNT) {
+    private int comb(int curr) {
+        if (curr == COUNT) {
             return 1;
         }
         
         int total = 0;
-        for (int friend = 0; friend < FRIEND_COUNT; friend++) {
-            // 이미 자리를 잡은 경우
-            if (position[friend] != -1) {
-                continue;
-            }
-            
-            // 조건 확인하기
-            if (!checkCond(curr, position, friend)) {
-                continue;
-            }
-            
-            position[friend] = curr;
-            total += comb(curr + 1, position);
-            position[friend] = -1;
-        }
         
+        for (int i = 0; i < COUNT; i++) {
+            if (position[i] != -1) {
+                continue;
+            }
+            
+            if (checkCond(i, curr)) {
+                position[i] = curr;
+                total += comb(curr + 1);
+                position[i] = -1;
+            }
+        }
+       
         return total;
     }
     
-    // true: 조건을 만족한 경우 / false: 조건을 만족하지 못한 경우
-    private boolean checkCond(int curr, int[] position, int currFriend) {
-        for (Cond cond : condMap.get(currFriend)) {
-            int targetPosition = position[cond.target];
-            
-            if (targetPosition == -1) {
-                continue;
-            }
-            
-            if ('=' == cond.type) {
-                if (calcDist(curr, targetPosition) != cond.dist) {
-                    return false;
-                }
-            } else if ('<' == cond.type) {
-                if (calcDist(curr, targetPosition) >= cond.dist) {
-                    return false;
-                }
-            } else if ('>' == cond.type) {
-                if (calcDist(curr, targetPosition) <= cond.dist) {
-                    return false;
-                }
-            }
-        }
-        
-        return true;
-    }
-    
-    private int calcDist(int position1, int position2) {
-        return Math.abs(position2 - position1) - 1;
-    }
-    
-    private int convertFriendToNumber(char friendName) {
-        for (int i = 0; i < FRIEND_COUNT; i++) {
-            if (FRIENDS[i] == friendName) {
+    private int getIndex(char friend) {
+        for (int i = 0; i < COUNT; i++) {
+            if (FRIENDS[i] == friend) {
                 return i;
             }
         }
         return -1;
     }
     
-    private class Cond {
-        int target;
-        char type;
-        int dist;
+    private boolean checkCond(int friend, int pos) {
+        for (Cond cond : condList.get(friend)) {
+            if (position[cond.target] == -1) {
+                continue;
+            }
+            
+            int targetPos = position[cond.target];
+            
+            if (cond.type == '=' && dist(pos, targetPos) != cond.dist) {
+                return false;
+            }
+            
+            if (cond.type == '<' && dist(pos, targetPos) >= cond.dist) {
+                return false;
+            }
+            
+            if (cond.type == '>' && dist(pos, targetPos) <= cond.dist) {
+                return false;
+            }
+        }
         
-        public Cond(int target, char type, int dist) {
+        return true;
+    }
+    
+    private int dist(int p1, int p2) {
+        return Math.abs(p1 - p2) - 1;
+    }
+    
+    private class Cond {
+        private int target;
+        private int dist;
+        private char type;
+        
+        public Cond(int target, int dist, char type) {
             this.target = target;
-            this.type = type;
             this.dist = dist;
+            this.type = type;
         }
     }
 }
