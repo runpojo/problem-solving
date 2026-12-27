@@ -9,42 +9,41 @@ import java.util.StringTokenizer;
 
 public class Main {
 
-  static StringBuilder sb = new StringBuilder();
-  static int n, k;
-  static final int MAX_LENGTH = 100_000;
+  private static StringBuilder sb = new StringBuilder();
+  private static int n, k;
+  private static int[] dist;
 
   public static void main(String[] args) throws IOException {
     setUp();
 
-    sb.append(bfs());
+    int answer = bfs();
+    sb.append(answer);
 
     output();
   }
 
   private static int bfs() {
-    int[] visited = new int[MAX_LENGTH + 1];
     Deque<Integer> que = new ArrayDeque<>();
-
-    visited[n] = 1;
-    que.offer(n);
+    que.add(n);
+    dist[n] = 1;
 
     while (!que.isEmpty()) {
       int curr = que.poll();
 
-      if (curr == k) {
-        break;
-      }
+      int[] nextList = new int[] { curr - 1, curr + 1, 2 * curr };
+      for (int next : nextList) {
+        if (0 <= next && next < 100_001 && dist[next] == 0) {
+          que.add(next);
+          dist[next] = dist[curr] + 1;
 
-      for (int next : new int[]{curr - 1, curr + 1, 2 * curr}) {
-        if (0 <= next && next < MAX_LENGTH + 1 && visited[next] == 0) {
-          visited[next] = visited[curr] + 1;
-          que.offer(next);
-
+          if (next == k) {
+            return dist[next] - 1;
+          }
         }
       }
     }
 
-    return visited[k] - 1;
+    return 0;
   }
 
   private static void setUp() throws IOException {
@@ -52,6 +51,7 @@ public class Main {
     StringTokenizer st = new StringTokenizer(br.readLine());
     n = Integer.parseInt(st.nextToken());
     k = Integer.parseInt(st.nextToken());
+    dist = new int[100_001];
   }
 
   private static void output() throws IOException {
